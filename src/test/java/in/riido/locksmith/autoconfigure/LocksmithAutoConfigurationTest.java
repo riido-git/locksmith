@@ -120,6 +120,52 @@ class LocksmithAutoConfigurationTest {
   }
 
   @Nested
+  @DisplayName("Redisson version check")
+  class RedissonVersionCheck {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"4.8.0", "4.0.0", "4.8.1-SNAPSHOT", "3.52.0"})
+    @DisplayName("treats a version before 4.9.0 as older")
+    void older(String version) {
+      assertThat(LocksmithAutoConfiguration.isOlderThanRecommended(version)).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"4.9.0", "4.9.1-SNAPSHOT", "4.10.0", "5.0.0", "unknown", ""})
+    @DisplayName("treats 4.9.0 and later, and a version it cannot read, as not older")
+    void notOlder(String version) {
+      assertThat(LocksmithAutoConfiguration.isOlderThanRecommended(version)).isFalse();
+    }
+
+    @Test
+    @DisplayName("treats a missing version as not older")
+    void missing() {
+      assertThat(LocksmithAutoConfiguration.isOlderThanRecommended(null)).isFalse();
+    }
+
+    @Test
+    @DisplayName("logs one WARN naming the version for a Redisson before 4.9.0")
+    void warnsForOlder() {
+      LocksmithAutoConfiguration.warnIfOlderThanRecommended("4.8.0");
+      List<ILoggingEvent> warn = events(LocksmithAutoConfiguration.class, Level.WARN);
+      assertThat(warn).hasSize(1);
+      assertThat(warn.get(0).getFormattedMessage())
+          .startsWith("Redisson 4.8.0 is older than 4.9.0")
+          .contains("Upgrade Redisson to 4.9.0 or later");
+    }
+
+    @Test
+    @DisplayName("logs no WARN at startup with the Redisson this build uses")
+    void noWarnAtStartup() {
+      withRedisson.run(
+          context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(events(LocksmithAutoConfiguration.class, Level.WARN)).isEmpty();
+          });
+    }
+  }
+
+  @Nested
   @DisplayName("with a RedissonClient bean")
   class WithRedisson {
 

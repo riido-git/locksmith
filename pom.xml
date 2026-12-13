@@ -48,7 +48,7 @@
 
         <!-- Dependency versions -->
         <spring-boot.version>4.2.0</spring-boot.version>
-        <redisson.version>4.8.0</redisson.version>
+        <redisson.version>4.9.0</redisson.version>
     </properties>
 
     <dependencyManagement>

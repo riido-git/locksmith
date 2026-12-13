@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- One WARN line at startup when the application's Redisson is older than 4.9.0, the first release
+  that fixes Redisson defects in lock renewal and in waits that Locksmith can only partly work
+  around. It names the version found and links to the wiki's Limitations page. Nothing is logged
+  when the version cannot be read. Locksmith still runs on any Redisson 4.x.
+
+### Changed
+- Built and tested against Redisson 4.9.0 (was 4.8.0).
+
 ## [4.0.1] - 2026-11-14
 
 ### Added

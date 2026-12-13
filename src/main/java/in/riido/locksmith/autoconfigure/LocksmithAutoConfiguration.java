@@ -11,7 +11,10 @@ import in.riido.locksmith.metrics.NoOpLocksmithMetrics;
 import in.riido.locksmith.semaphore.SemaphoreOperations;
 import in.riido.locksmith.support.AnnotationValidator;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.redisson.api.RedissonClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -63,6 +66,9 @@ public class LocksmithAutoConfiguration implements SmartInitializingSingleton {
 
   private static final String UNKNOWN_VERSION = "unknown";
 
+  /** The major and minor number at the start of a version such as {@code 4.9.0-SNAPSHOT}. */
+  private static final Pattern MAJOR_MINOR = Pattern.compile("(\\d{1,9})\\.(\\d{1,9})");
+
   /**
    * Registers the Micrometer metrics when a {@link MeterRegistry} bean exists. Declared first, so
    * its bean is registered before the no-op fallback is considered.
@@ -95,7 +101,7 @@ public class LocksmithAutoConfiguration implements SmartInitializingSingleton {
 
   /**
    * Logs the effective settings with the Spring Boot and Redisson versions, once per application
-   * context, after every singleton has been created.
+   * context, after every singleton has been created, and a WARN when Redisson is older than 4.9.0.
    */
   @Override
   public void afterSingletonsInstantiated() {
@@ -107,6 +113,43 @@ public class LocksmithAutoConfiguration implements SmartInitializingSingleton {
         bound.semaphore().leaseTime(),
         SpringBootVersion.getVersion(),
         redissonVersion == null ? UNKNOWN_VERSION : redissonVersion);
+    warnIfOlderThanRecommended(redissonVersion);
+  }
+
+  /**
+   * Logs one WARN when the Redisson version is older than 4.9.0, the first release that fixes
+   * Redisson defects in lock renewal and in waits that Locksmith can only partly work around. Logs
+   * nothing when the version cannot be read, as in a jar repackaged without Redisson's manifest.
+   *
+   * @param version Redisson's version from its jar manifest, or {@code null}
+   */
+  static void warnIfOlderThanRecommended(@Nullable String version) {
+    if (isOlderThanRecommended(version)) {
+      LOG.warn(
+          "Redisson {} is older than 4.9.0, which fixes Redisson defects in lock renewal and in"
+              + " waits that Locksmith can only partly work around. Upgrade Redisson to 4.9.0 or"
+              + " later. See https://github.com/riido-git/locksmith/wiki/Limitations",
+          version);
+    }
+  }
+
+  /**
+   * Whether a Redisson version is older than 4.9.0, read from its major and minor number.
+   *
+   * @param version the version, or {@code null}
+   * @return {@code false} when the version is 4.9 or later, or cannot be read
+   */
+  static boolean isOlderThanRecommended(@Nullable String version) {
+    if (version == null) {
+      return false;
+    }
+    Matcher matcher = MAJOR_MINOR.matcher(version);
+    if (!matcher.lookingAt()) {
+      return false;
+    }
+    int major = Integer.parseInt(matcher.group(1));
+    int minor = Integer.parseInt(matcher.group(2));
+    return major < 4 || (major == 4 && minor < 9);
   }
 
   /**
