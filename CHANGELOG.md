@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [4.0.2] - 2026-12-13
 
 ### Added
 - One WARN line at startup when the application's Redisson is older than 4.9.0, the first release
@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 - Built and tested against Redisson 4.9.0 (was 4.8.0).
+- Built against Spring Boot 4.2.0 (was 4.1.x). Tested on Spring Boot 4.1.3 and 4.2.0.
 
 ## [4.0.1] - 2026-11-14
 

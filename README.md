@@ -22,11 +22,11 @@ Each primitive has two entry points that share one implementation:
 ## Requirements
 
 - Java 17 or later.
-- Spring Boot 4.1.x.
+- Spring Boot 4.1.x or 4.2.x.
 - Redisson 4.x, supplied by you as a `RedissonClient` bean, for example through
   `redisson-spring-boot-starter`. Use Redisson 4.9.0 or later: it fixes Redisson defects in lock
   renewal and in waits that Locksmith can only partly work around (see
-  [Limitations](https://github.com/riido-git/locksmith/wiki/Limitations)). Locksmith 4.0.1 is
+  [Limitations](https://github.com/riido-git/locksmith/wiki/Limitations)). Locksmith 4.0.2 is
   tested against Redisson 4.8.0 and 4.9.0.
 - A Redis server.
 
@@ -41,7 +41,7 @@ Maven:
 <dependency>
     <groupId>in.riido</groupId>
     <artifactId>locksmith-spring-boot-starter</artifactId>
-    <version>4.0.1</version>
+    <version>4.0.2</version>
 </dependency>
 
 <!-- Supplies the RedissonClient bean. Any other way of defining that bean works too. -->
@@ -55,7 +55,7 @@ Maven:
 Gradle:
 
 ```groovy
-implementation 'in.riido:locksmith-spring-boot-starter:4.0.1'
+implementation 'in.riido:locksmith-spring-boot-starter:4.0.2'
 implementation 'org.redisson:redisson-spring-boot-starter:4.9.0'
 ```
 
